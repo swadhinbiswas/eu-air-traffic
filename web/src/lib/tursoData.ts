@@ -445,7 +445,7 @@ export async function fetchManifest(): Promise<BundleManifest> {
 
 /** Live files resolve from the VPS snapshot (no bundle, no API). */
 export async function fetchLivePositions(): Promise<Position[]> {
-  const snap = await tryLiveApi<LiveSnapshot>("/live/snapshot", 9000);
+  const snap = await tryLiveApi<LiveSnapshot>("/live/snapshot", 30000);
   if (!snap) throw new Error("live snapshot unavailable");
   return snap.positions.map((p) => ({
     icao24: p.icao24,
@@ -462,7 +462,7 @@ export async function fetchLivePositions(): Promise<Position[]> {
 }
 
 export async function fetchLiveMetars(): Promise<Metar[]> {
-  const snap = await tryLiveApi<LiveSnapshot>("/live/snapshot", 9000);
+  const snap = await tryLiveApi<LiveSnapshot>("/live/snapshot", 30000);
   if (!snap) throw new Error("live snapshot unavailable");
   return snap.weather.metar.map((m) => {
     // Snapshot METAR rows are snake_case; visibility is metres.
@@ -481,7 +481,7 @@ export async function fetchLiveMetars(): Promise<Metar[]> {
 }
 
 export async function fetchLiveWeather(): Promise<WeatherStation[]> {
-  const snap = await tryLiveApi<LiveSnapshot>("/live/snapshot", 9000);
+  const snap = await tryLiveApi<LiveSnapshot>("/live/snapshot", 30000);
   if (!snap) throw new Error("live snapshot unavailable");
   return snap.weather.forecast ?? [];
 }

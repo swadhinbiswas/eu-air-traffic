@@ -151,7 +151,7 @@ export function AirportsLayer({
         layout: {
           visibility: visible ? "visible" : "none",
           "text-field": ["get", "label"],
-          "text-font": ["Open Sans Semibold"],
+          "text-font": ["Open Sans Bold"],
           "text-size": 10,
           "text-offset": [0, 1.3],
           "text-anchor": "top",

@@ -106,7 +106,7 @@ export function WeatherLayer({ stations, visible, onSelect }: WeatherLayerProps)
         layout: {
           visibility: visible ? "visible" : "none",
           "text-field": ["get", "label"],
-          "text-font": ["Open Sans Semibold"],
+          "text-font": ["Open Sans Bold"],
           "text-size": 10,
           "text-offset": [0, -1.1],
           "text-anchor": "bottom",

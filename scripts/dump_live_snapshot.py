@@ -24,7 +24,7 @@ def main() -> None:
             print(f"ok {src.name}")
         except Exception as exc:  # noqa: BLE001
             print(f"ERR {src.name}: {exc}")
-    snap = svc.store.snapshot(max_age_seconds=10**9)
+    snap = svc.store.snapshot(max_age_seconds=10**9, slim=True)
     out = PROJECT_ROOT / "web" / "public" / "live" / "snapshot"
     out.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(snap, separators=(",", ":"), default=str)
