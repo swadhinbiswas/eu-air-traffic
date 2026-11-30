@@ -299,7 +299,10 @@ export interface BundleManifest {
 // that silently fails every request.
 const FALLBACK_API = "https://vps.swadhin.cv";
 const API = (import.meta.env.VITE_API_URL as string | undefined)?.trim() || FALLBACK_API;
-const LIVE = (import.meta.env.VITE_LIVE_URL as string | undefined)?.trim() || FALLBACK_API;
+// Empty base = same origin: the dashboard can be served entirely from Cloudflare
+// Pages with the snapshot JSON shipped under web/public/live/snapshot, so no
+// VPS collector is required. Override with VITE_LIVE_URL for a remote host.
+const LIVE = (import.meta.env.VITE_LIVE_URL as string | undefined)?.trim() ?? "";
 
 // Short-lived client cache so several components on a page share one request
 // without pinning stale data (the server caches for longer anyway).
@@ -370,17 +373,19 @@ export function tryLive<T>(path: string, timeoutMs = 2500): Promise<T | null> {
   return fetchWithTimeout<T>(`${API.replace(/\/$/, "")}${path}`, timeoutMs);
 }
 
-/** Call the live API (VPS collector). Returns null when unconfigured/unreachable. */
+/** Call the live API (VPS collector or same-origin Cloudflare Pages snapshot). */
 export function tryLiveApi<T>(path: string, timeoutMs = 9000): Promise<T | null> {
-  if (!LIVE) return Promise.resolve(null);
-  return fetchWithTimeout<T>(`${LIVE.replace(/\/$/, "")}${path}`, timeoutMs);
+  const base = LIVE.replace(/\/$/, "");
+  return fetchWithTimeout<T>(`${base}${path}`, timeoutMs);
 }
 
 /** @deprecated use {@link tryLiveApi} — the Worker gateway was replaced by the VPS. */
 export const tryWorker = tryLiveApi;
 
 export function liveGatewayConfigured(): boolean {
-  return Boolean(LIVE);
+  // A same-origin snapshot (web/public/live/snapshot) is always available on
+  // the deployed host, so the live feed is considered configured.
+  return true;
 }
 
 export function isLive(): boolean {
