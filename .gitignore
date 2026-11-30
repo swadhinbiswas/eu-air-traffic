@@ -60,3 +60,6 @@ crash.log
 *.tfplan
 terraform.tfvars
 backend.tf
+
+# Wrangler cache
+.wrangler/
