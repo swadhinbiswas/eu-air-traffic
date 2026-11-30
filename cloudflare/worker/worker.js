@@ -8,30 +8,31 @@
 // Deploy:  cd cloudflare/worker && npx wrangler deploy
 // Then set VITE_LIVE_URL=https://<worker>.<subdomain>.workers.dev in Pages.
 
-const ORIGIN = "https://vps.swadhin.cv";   // VPS live API
+const ORIGIN = "https://airtraffic-eu.pages.dev";   // fallback; overridden by env.ORIGIN
 const SNAPSHOT_PATH = "/live/snapshot";
 const CACHE_TTL = 10; // seconds — fresh enough for a live map, light on origin
 
 export default {
   async fetch(request, env, ctx) {
+    const origin = (env && env.ORIGIN) || ORIGIN;
     const url = new URL(request.url);
 
     // Only proxy the snapshot endpoint.
     if (url.pathname !== SNAPSHOT_PATH) {
       // Pass through health/status if requested.
       if (url.pathname === "/health" || url.pathname === "/live/status") {
-        return fetch(ORIGIN + url.pathname + url.search);
+        return fetch(origin + url.pathname + url.search);
       }
       return new Response("Not found", { status: 404 });
     }
 
     const cache = caches.default;
-    const cacheKey = new Request(ORIGIN + SNAPSHOT_PATH + url.search, { method: "GET" });
+    const cacheKey = new Request(origin + SNAPSHOT_PATH + url.search, { method: "GET" });
 
     // Try edge cache first.
     let resp = await cache.match(cacheKey);
     if (!resp) {
-      const originResp = await fetch(ORIGIN + SNAPSHOT_PATH + url.search, {
+      const originResp = await fetch(origin + SNAPSHOT_PATH + url.search, {
         cf: { cacheTtl: CACHE_TTL, cacheEverything: true },
       });
       // Clone so we can store and return.
