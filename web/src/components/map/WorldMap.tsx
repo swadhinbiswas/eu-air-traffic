@@ -215,7 +215,7 @@ export function WorldMap({
       center={[12, 50]}
       zoom={1.7}
       styles={{ dark: DARK_STYLE, light: DARK_STYLE }}
-      className="h-full w-full"
+      className="h-full w-full min-h-[60vh]"
       // Performance: no symbol fade animation (avoids continuous repaints after
       // every source update), a bounded tile cache, and no expired-tile churn.
       fadeDuration={0}
